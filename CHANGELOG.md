@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.8.0
+
+- Elixir is read (`.ex`, `.exs`). A `#` outside every literal starts a comment, and consecutive `#` lines are one C1
+  block. Strings, charlists, heredocs, sigils with every delimiter (multi-letter uppercase names included), quoted
+  atoms and keys, and character literals such as `?#` are content. `#{ }` interpolation is followed through nested
+  strings and braces in strings, charlists, heredocs and lowercase sigils. `@moduledoc`, `@doc` and `@typedoc` text is
+  Markdown documentation, not comments, so its `#` and `##` headings are never judged, and a `~H` template inside an
+  `.ex` file is content too. A first-line `#!` is not prose. The tool directives `# credo:disable-for-...`,
+  `# coveralls-ignore-start`, `-stop` and `-next-line` and `# sobelow_skip` are not prose, but are still read for
+  references and length. A string, heredoc, sigil or interpolation that never closes is exit code 2.
+- HEEx template files (`.heex`, also `.eex` and `.leex`) are not covered.
+- Both `.pre-commit-hooks.yaml` ids match `.ex` and `.exs` files.
+- Findings move only for `.ex` and `.exs` files, which were skipped before: C1, C3 and C7 now judge their comments.
+  Nothing moves for any other file.
+
 ## 1.7.0
 
 - SQL is read (`.sql`), in two modes. A file that shows a MySQL marker (a `/*!` or MariaDB `/*M!` comment, a
