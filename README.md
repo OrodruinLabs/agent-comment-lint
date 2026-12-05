@@ -62,12 +62,14 @@ The numbers skip because C2, C4 and C6 need a compiler or human judgment, and th
     <td align="center"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/java/java-original.svg" width="72" height="32" alt=""><br><sub>Java</sub></td>
     <td align="center"><img src="https://cdn.jsdelivr.net/gh/OrodruinLabs/agent-comment-lint@4cbb5bc1dbcf0d0fd808117d77d8d021d3402b8f/docs/icons/rust.svg" width="72" height="32" alt=""><br><sub>Rust</sub></td>
     <td align="center"><img src="https://cdn.jsdelivr.net/gh/OrodruinLabs/agent-comment-lint@39f26dc1b688a1b1d14ac8232c3f6a86411009ee/docs/icons/sql.svg" width="72" height="32" alt=""><br><sub>SQL</sub></td>
+    <td align="center"><img src="https://cdn.jsdelivr.net/gh/OrodruinLabs/agent-comment-lint@9e24bfc2b99ff35a6dd758aad615dce0e644dd9c/docs/icons/elixir.svg" width="72" height="32" alt=""><br><sub>Elixir</sub></td>
   </tr>
 </table>
 </div>
 
-JSX and TSX are included. Other files are skipped, and so are dependency and build folders such as
-`node_modules`, `dist` and `.venv`. The extensions and file names each language covers are in
+JSX and TSX are included, and so are Elixir `.ex` and `.exs` files, where `@doc` text and `~H` templates are read as
+content. HEEx template files (`.heex`) are not covered. Other files are skipped, and so are dependency and build
+folders such as `node_modules`, `dist` and `.venv`. The extensions and file names each language covers are in
 [the reference](https://github.com/OrodruinLabs/agent-comment-lint/blob/main/docs/reference.md#scope).
 
 ## Supported agents
@@ -94,7 +96,7 @@ The details for each agent are in [the reference](https://github.com/OrodruinLab
 
 ## Setup
 
-Pick where it runs; every channel runs the same check. The snippets pin `v1.7.0`. Keep a pin, so a new release never
+Pick where it runs; every channel runs the same check. The snippets pin `v1.8.0`. Keep a pin, so a new release never
 changes your results without a commit of yours.
 
 ### Claude Code
@@ -112,7 +114,7 @@ through Bash, on the lines changed since the session started and not yet committ
 ### Other coding agents
 
 For Codex CLI, Windsurf / Devin and Gemini CLI, install the command as under [Command line](#command-line), then copy
-the agent's template from `integrations/` and the guard scripts at the `v1.7.0` tag. The steps for each agent are in
+the agent's template from `integrations/` and the guard scripts at the `v1.8.0` tag. The steps for each agent are in
 [the reference](https://github.com/OrodruinLabs/agent-comment-lint/blob/main/docs/reference.md#other-coding-agents).
 
 ### GitHub Actions
@@ -126,7 +128,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: OrodruinLabs/agent-comment-lint@v1.7.0
+      - uses: OrodruinLabs/agent-comment-lint@v1.8.0
 ```
 
 Only the lines the pull request changes are checked. Keep `fetch-depth: 0`, or the step cannot see what changed and
@@ -138,7 +140,7 @@ lists them all. The inputs are in [the reference](https://github.com/OrodruinLab
 ```yaml
 repos:
   - repo: https://github.com/OrodruinLabs/agent-comment-lint
-    rev: v1.7.0
+    rev: v1.8.0
     hooks:
       - id: agent-comment-lint-staged
 ```
@@ -152,15 +154,15 @@ staged, so it judges nothing. In CI, use the GitHub Action (or `--diff`), or the
 ### Command line
 
 ```
-uv tool install agent-comment-lint==1.7.0
-pipx install agent-comment-lint==1.7.0
+uv tool install agent-comment-lint==1.8.0
+pipx install agent-comment-lint==1.8.0
 ```
 
 To install from the repository instead:
 
 ```
-uv tool install git+https://github.com/OrodruinLabs/agent-comment-lint@v1.7.0
-pipx install git+https://github.com/OrodruinLabs/agent-comment-lint@v1.7.0
+uv tool install git+https://github.com/OrodruinLabs/agent-comment-lint@v1.8.0
+pipx install git+https://github.com/OrodruinLabs/agent-comment-lint@v1.8.0
 ```
 
 `uvx agent-comment-lint` runs it without installing, which suits CI and trials.
@@ -191,7 +193,7 @@ are no limits to change and no way to silence one comment inline. Every entry st
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/OrodruinLabs/agent-comment-lint/v1.7.0/schema/agent-comment-lint.schema.json",
+  "$schema": "https://raw.githubusercontent.com/OrodruinLabs/agent-comment-lint/v1.8.0/schema/agent-comment-lint.schema.json",
   "exclude": [{ "path": "vendor/", "reason": "third-party code" }],
   "governance": {
     "packs": ["azure-boards"],
