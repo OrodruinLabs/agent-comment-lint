@@ -1,5 +1,6 @@
 """Elixir: `#` comments; strings, charlists, heredocs, sigils, quoted atoms and character literals are content."""
 import re
+import unicodedata
 
 from .base import CODE, COMMENT, STRING, Family, LexError, Line, LineBuilder, normalized
 from .hashlike import HASH_ONLY
@@ -13,6 +14,8 @@ SIGIL = re.compile(r"~(?:([a-z])|[A-Z][A-Z0-9]*)(\"\"\"|'''|[\"'/|(\[{<])")
 HEREDOC_QUOTES = ('"""', "'''")
 HEREDOC_OPENER_END = re.compile(r"[ \t]*\n")
 INDENT = re.compile(r"[ \t]*")
+# A combining mark continues a name, though `\w` takes no mark.
+NAME_MARKS = ("Mn", "Mc")
 CLOSERS = {"(": ")", "[": "]", "{": "}", "<": ">"}
 INTERPOLATION = "#{"
 # What credo, excoveralls and sobelow read from a comment line of its own.
@@ -77,7 +80,7 @@ def _literal_end(src, i):
     """Index just past the literal that opens at i; None when none opens there."""
     ch = src[i]
     if ch == "?":
-        return _character_end(src, i)
+        return None if _ends_name(src, i) else _character_end(src, i)
     if src.startswith(HEREDOC_QUOTES, i):
         return _heredoc_end(src, i, i, src[i:i + 3], interpolate=True)
     if ch in "\"'":
@@ -90,6 +93,12 @@ def _literal_end(src, i):
     if delimiter in HEREDOC_QUOTES:
         return _heredoc_end(src, i, sigil.end() - 3, delimiter, interpolate)
     return _body_end(src, i, sigil.end(), CLOSERS.get(delimiter, delimiter), interpolate, "sigil")
+
+
+def _ends_name(src, i):
+    """True when the `?` at i ends a name whose last character the code runs could not take, such as a mark."""
+    previous = src[i - 1] if i else ""
+    return previous.isalnum() or previous == "_" or unicodedata.category(previous or " ") in NAME_MARKS
 
 
 def _character_end(src, i):

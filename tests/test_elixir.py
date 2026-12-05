@@ -129,6 +129,10 @@ class TestCharacterLiterals(unittest.TestCase):
         self.assertEqual(comments("a.ex", 'if valid?, do: "#" # c\n'), [["# c"]])
         self.assertEqual(comments("a.ex", "x = empty?(\"#\") # c\n"), [["# c"]])
 
+    def test_a_name_ending_in_a_combining_mark_keeps_its_question_mark(self):
+        self.assertEqual(found("a.ex", 's = "#{\u0939\u0948\u0902?}"\n'), [])
+        self.assertEqual(found("a.ex", "\u0939\u0948\u0902?# see ADR-9\n"), [("C3", 1)])
+
     def test_a_question_mark_after_a_bang_name_starts_a_character(self):
         self.assertEqual(comments("a.ex", "x = foo!?\" # c\n"), [["# c"]])
 
