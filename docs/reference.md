@@ -147,6 +147,7 @@ The exact patterns are in `agent_comment_lint/governance.py`.
 | Java | `.java` | `//`, `/* */` |
 | Rust | `.rs` | `//`, `///`, `//!`, `/* */` (block comments nest) |
 | SQL | `.sql` | `--` (in MySQL files only before a space or a line end), `/* */`, and `#` before a space or a line end that follows no operator (any `#` in MySQL files) |
+| Elixir | `.ex` `.exs` | `#` |
 
 Names and extensions match exactly and case-sensitively, so `Dockerfile.dev`, `api.Dockerfile` and `x.containerfile`
 are not covered.
@@ -155,7 +156,8 @@ Never judged, in any repository: files under `node_modules`, `bin`, `obj`, `.ter
 `.git`, `.claude`, `generated`, `Migrations`, `.venv`, `venv`, `__pycache__` or `.pytest_cache`, and any
 `.terraform.lock.hcl`.
 
-Not covered: HTML, XML, Markdown and JSON with comments.
+Not covered: HTML, XML, Markdown, JSON with comments, and Elixir templates (`.heex`, `.eex`, `.leex`). A `~H`
+template inside an `.ex` file is read as a string, so nothing in it is judged.
 
 ## Running it
 
@@ -227,9 +229,9 @@ Exit code 2 is never downgraded. These are exit code 2, each with a message that
   governance pattern that is not a valid regular expression or that matches empty text. `--hook` reads the settings file only for a
   covered path inside the root, so a write it never judges is let through whatever the settings file holds.
 - A file that cannot be read.
-- A file that cannot be lexed. A string, template literal, raw string, triple-quoted string or heredoc that never
-  closes stops the scan with the file and the line, because nothing below it can be judged honestly. So does a `/*`
-  that never closes in JavaScript, TypeScript or CSS.
+- A file that cannot be lexed. A string, template literal, raw string, triple-quoted string, heredoc or sigil that
+  never closes stops the scan with the file and the line, because nothing below it can be judged honestly. So does a
+  `/*` that never closes in JavaScript, TypeScript or CSS.
 - `--diff` with a base that does not resolve. Git's own reason is printed. It is not "0 findings".
 - `--diff` when the changed lines read from git's diff do not add up to git's own count of added lines for a judged
   file. The engine asks git for a fixed diff format whatever the user's git settings are. If the answer still does
@@ -382,14 +384,31 @@ governance list are the policy. There is no inline suppression.
   does not know Oracle `q'[...]'` quoting or SQL\*Plus commands such as `REM` and `PROMPT`, and dbt and Jinja templates
   are read as SQL too. An executable comment ends at its first `*/`, even one inside a string. A block comment that
   opens after the `;` of a `COPY ... FROM stdin` line and spans lines stays a comment, and the rows start after it.
+- Elixir is lexed across lines. A `#` outside every literal starts a comment that runs to the end of its line, and
+  consecutive `#` lines are one block. Strings and charlists (`"..."`, `'...'`, which may span lines), heredocs
+  (`"""` and `'''`), sigils, quoted atoms and keys (`:"a#b"`, `"a#b": 1`) and character literals (`?#`, `?"`,
+  `?\\`) are content. A `?` that ends a name, as in `valid?`, is part of the name. Interpolation `#{ }` is followed in
+  strings, charlists, heredocs and lowercase sigils, through nested strings, braces and sigils, and the whole of it is
+  content, so a comment written inside a multi-line interpolation is not judged. A sigil is one lowercase letter, or
+  an uppercase letter followed by uppercase letters and digits (`~HTML`), then one of `( [ { < / | " '` or a heredoc
+  quote. It closes at the first matching closer that no backslash escapes, without nesting, so `~s(a(b)` is
+  complete. Uppercase sigils have no interpolation. A heredoc closes only at quotes that start a line after spaces,
+  and anything but spaces after its opening quotes is exit code 2, as Elixir refuses it. `@moduledoc`, `@doc` and
+  `@typedoc` text is documentation in Markdown, where `#` and `##` start headings, so it is content and no rule
+  judges it; the same holds for a `~H` template. A first-line `#!` is not prose. A comment on a line of its own that
+  is a tool directive, `# credo:disable-for-this-file`, `-for-next-line`, `-for-previous-line` and `-for-lines:N`,
+  `# coveralls-ignore-start`, `-stop` and `-next-line`, or `# sobelow_skip`, is not prose and ends the block before
+  it, but it is still read for governance references and line length. A string, charlist, heredoc, sigil or
+  interpolation that never closes is exit code 2, and so is interpolation nested hundreds of levels deep.
 - The engine and the lexers break lines where Python's `str.splitlines` does: at U+2028, U+2029, U+0085, `\x0b`,
   `\x0c`, `\x1c`, `\x1d` and `\x1e`, though most of the languages read here do not. A string, rune or character
   literal holding one is exit code 2 where it must close on its line: in Go, Java, CSS, and JavaScript and TypeScript
   outside `.jsx` and `.tsx` files. In a `//` comment, the text after one is read as code, so an unmatched quote there is
   exit code 2 in Go, Java, and JavaScript and TypeScript outside `.jsx` and `.tsx` files. In Rust an apostrophe there
   is read as a lifetime, and a `"` opens a string that runs to the next `"`: exit code 2 if there is none, and
-  otherwise the comments in between are not judged. In a SQL `--` or `#` comment the text after one is code too, and a
-  quote there opens a string or a quoted name that may span lines, as a Rust `"` does.
+  otherwise the comments in between are not judged. In a SQL `--` or `#` comment, and in an Elixir `#` comment, the
+  text after one is code too, and a quote there opens a string or a quoted name that may span lines, as a Rust `"`
+  does.
 - A comment block can be split by blank lines into separate one-line blocks, and each passes C1. Joining such runs
   flagged many legitimately separate comments, so it is not done. The write-time hook's message tells the agent that
   splitting is not a fix.

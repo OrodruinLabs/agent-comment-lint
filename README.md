@@ -62,12 +62,14 @@ The numbers skip because C2, C4 and C6 need a compiler or human judgment, and th
     <td align="center"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/java/java-original.svg" width="72" height="32" alt=""><br><sub>Java</sub></td>
     <td align="center"><img src="https://cdn.jsdelivr.net/gh/OrodruinLabs/agent-comment-lint@4cbb5bc1dbcf0d0fd808117d77d8d021d3402b8f/docs/icons/rust.svg" width="72" height="32" alt=""><br><sub>Rust</sub></td>
     <td align="center"><img src="https://cdn.jsdelivr.net/gh/OrodruinLabs/agent-comment-lint@39f26dc1b688a1b1d14ac8232c3f6a86411009ee/docs/icons/sql.svg" width="72" height="32" alt=""><br><sub>SQL</sub></td>
+    <td align="center"><img src="https://cdn.jsdelivr.net/gh/OrodruinLabs/agent-comment-lint@9e24bfc2b99ff35a6dd758aad615dce0e644dd9c/docs/icons/elixir.svg" width="72" height="32" alt=""><br><sub>Elixir</sub></td>
   </tr>
 </table>
 </div>
 
-JSX and TSX are included. Other files are skipped, and so are dependency and build folders such as
-`node_modules`, `dist` and `.venv`. The extensions and file names each language covers are in
+JSX and TSX are included, and so are Elixir `.ex` and `.exs` files, where `@doc` text and `~H` templates are read as
+content. HEEx template files (`.heex`) are not covered. Other files are skipped, and so are dependency and build
+folders such as `node_modules`, `dist` and `.venv`. The extensions and file names each language covers are in
 [the reference](https://github.com/OrodruinLabs/agent-comment-lint/blob/main/docs/reference.md#scope).
 
 ## Supported agents
